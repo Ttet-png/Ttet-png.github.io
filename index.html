@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jacob Lang | Portfolio</title>
+  <style>
+    :root {
+      --ink: #1f2a2e;
+      --paper: #f7f8f6;
+      --muted: #55636a;
+      --accent: #2f6f73;
+      --bar-height: 3.5rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    /* Smooth scrolling when a pill is clicked, plus snapping so each section locks into place */
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
+      scroll-padding-top: var(--bar-height);   /* sections stop right under the top bar */
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    /* No padding here, so the top bar can stretch the full width */
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      line-height: 1.7;
+    }
+
+    /* ---------- Top bar with page indicators ---------- */
+    .top-bar {
+      position: sticky;   /* stays at the top while you scroll */
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      min-height: var(--bar-height);
+      background: #000;
+    }
+
+    /* The link is a big tap target; the pill itself is drawn with ::before */
+    .top-bar a {
+      display: block;
+      padding: 0.9rem 0.25rem;
+    }
+
+    .top-bar a::before {
+      content: "";
+      display: block;
+      width: 4rem;
+      height: 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.4);   /* see-through = not the current section */
+      transition: background 0.25s;
+    }
+
+    .top-bar a:hover::before { background: rgba(255, 255, 255, 0.7); }
+    .top-bar a.active::before { background: #fff; }   /* white = current section */
+    .top-bar a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+    /* ---------- Page and sections ---------- */
+    .page {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .page-section {
+      /* Each section fills the screen below the bar, so you only see one at a time */
+      min-height: calc(100vh - var(--bar-height));
+      min-height: calc(100dvh - var(--bar-height));
+      padding: 2rem 0;
+      scroll-snap-align: start;   /* the section's top edge snaps right under the bar */
+      scroll-snap-stop: always;   /* a fast swipe can't skip over a section */
+    }
+
+    .page-section h2 {
+      margin: 0 0 1rem;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .page-section p {
+      margin: 0 0 1.1rem;
+    }
+
+    /* Name banner at the top */
+    .name-banner {
+      border: 3px solid var(--ink);
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .name-banner h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    /* Photo on the left, text wraps beside it and then continues underneath */
+    .background .photo {
+      float: left;
+      width: 15rem;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      margin: 0.25rem 2rem 1rem 0;
+      border: 3px solid var(--ink);
+      background: #e3e8e6;
+    }
+
+    /* Keeps the section's height correct after the floated image */
+    .background::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+
+    /* ---------- Project entries ---------- */
+    .project {
+      padding-bottom: 2rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #cdd3d1;   /* the thin gray bar that separates entries */
+    }
+
+    .project h3 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      line-height: 1.2;
+    }
+
+    /* Image on the left, bullet list on the right */
+    .project-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .project-media { margin: 0; }
+
+    .project-media figcaption {
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+      text-align left;
+    }
+
+    /* Shows the whole image at its own shape, so nothing gets cropped */
+    .project-body img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #cdd3d1;
+      background: #e3e8e6;
+    }
+
+    .project-body ul {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 1.05rem;
+    }
+
+    .project-body li { margin-bottom: 0.6rem; }
+
+    /* Narrow screens: image on top, bullets underneath */
+    @media (max-width: 700px) {
+      .project-body {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+    }
+
+    /* ---------- Contact circle ---------- */
+    .contact-widget {
+      --widget-size: 9rem;
+      position: fixed;   /* stays in the corner while you scroll */
+      bottom: 1.5rem;
+      left: 1.5rem;      /* use right: 1.5rem instead for the bottom-right corner */
+      z-index: 20;
+      width: var(--widget-size);
+      height: var(--widget-size);
+      border-radius: 50%;
+      background: var(--paper);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+      transition: background 0.35s;
+    }
+
+    @media (max-width: 560px) {
+      .contact-widget {
+        --widget-size: 8rem;
+        bottom: 1rem;
+        left: 1rem;
+      }
+    }
+
+    .contact-widget.open { background: #000; }   /* closed = just the ring, open = black circle */
+
+    /* Spinning ring of text */
+    .ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      animation: ring-spin 20s linear infinite;
+      transition: opacity 0.3s;
+    }
+
+    .ring text {
+      font: 700 17px Georgia, "Times New Roman", serif;
+      letter-spacing: 6.5px;   /* if the ring text doesn't close up neatly, nudge this number */
+      white-space: pre;
+      fill: var(--ink);
+    }
+
+    .contact-widget.open .ring { opacity: 0; }
+
+    @keyframes ring-spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ring { animation: none; }
+    }
+
+    /* The whole circle is a button, with a small dot in the middle */
+    .contact-toggle {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+    }
+
+    .contact-toggle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1rem;
+      height: 1rem;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--ink);
+      transition: background 0.3s;
+    }
+
+    .contact-widget.open .contact-toggle::after { background: #fff; }
+    .contact-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+    /* Icons: hidden until the circle opens, then fade in at top, left and right */
+    .contact-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .contact-links li {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.6);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+    }
+
+    .contact-links li:nth-child(1) { top: 22%; left: 50%; }
+    .contact-links li:nth-child(2) { top: 62%; left: 22%; }
+    .contact-links li:nth-child(3) { top: 62%; left: 78%; }
+
+    .contact-widget.open .contact-links li {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .contact-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      color: #fff;
+    }
+
+    .contact-links a:hover { background: rgba(255, 255, 255, 0.18); }
+    .contact-links a:focus-visible { outline: 2px solid #fff; }
+    .contact-links svg { width: 1.5rem; height: 1.5rem; }
+
+    a { color: var(--accent); }
+
+    /* Phones: image on top, text underneath */
+    @media (max-width: 560px) {
+      .background .photo {
+        float: none;
+        display: block;
+        width: 70%;
+        max-width: 15rem;
+        margin: 0 auto 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Each href must start with # and match a section id below. One pill per section. -->
+  <nav class="top-bar" aria-label="Page sections">
+    <a href="#background" aria-label="Background" title="Background"></a>
+    <a href="#projects" aria-label="Projects" title="Projects"></a>
+  </nav>
+
+  <main class="page">
+
+    <section id="background" class="page-section">
+
+      <header class="name-banner">
+        <h1>Jacob Alexander Lang</h1>
+      </header>
+
+      <div class="background">
+        <img
+          class="photo"
+          src="images/Jlang_Grad26.jpg"
+          alt="Portrait of Jacob Lang"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 400%27%3E%3Crect width=%27300%27 height=%27400%27 fill=%27%23e3e8e6%27/%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%2755%27 fill=%27%2398a8a6%27/%3E%3Cpath d=%27M50 400c0-90 45-150 100-150s100 60 100 150z%27 fill=%27%2398a8a6%27/%3E%3C/svg%3E';">
+
+        <h2>About Me</h2>
+
+        <p>
+          My name is Jacob Alexander Lang. I am currently a first year student at UBCO working towards my Bachelor of Applied Science, and I'm planning on specializing in electrical engineering come second year.
+        </p>
+
+        <p>
+          I come from Vancouver, but more specifically a small island off the coast of West Vancouver called Bowen Island. While in high school there I got to participate as a member of a robotics engineering design team and got to work on a few competition ready robots. I even got to be the driver for one of them.
+        </p>
+
+        <p>
+          As of now I have no discrete plan for my future; however, my current goal would be to work at some engineering OEM company such as Honda, Mazda, or Raytheon.
+        </p>
+      </div>
+    </section>
+
+    <section id="projects" class="page-section">
+      <h2>Projects</h2>
+
+      <!-- PROJECT TEMPLATE: copy everything from <article> to </article> for each new project -->
+      <article class="project">
+        <h3>Heat resilient communities</h3>
+
+        <div class="project-body">
+	  <figure class="project-media">
+            <img
+              src="images/Screenshot 2026-12-09 015815.png"
+              alt="Hand-drawn 2D wall assembly diagram"
+              onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 200%27%3E%3Crect width=%27400%27 height=%27200%27 fill=%27%23e3e8e6%27/%3E%3Ccircle cx=%27300%27 cy=%2765%27 r=%2722%27 fill=%27%2398a8a6%27/%3E%3Cpath d=%27M60 170l70-80 50 55 40-40 80 65z%27 fill=%27%2398a8a6%27/%3E%3C/svg%3E';">
+            <figcaption>
+              <a href="https://www.youtube.com/shorts/RnQN48N-0e8" target="_blank" rel="noopener">Reflection here</a>
+            </figcaption>
+          </figure> 
+
+          <ul>
+            <li><strong>Objective</strong> Summer heatwaves in British Columbia pose sevre heat related risks in uninsulated residential buildings.</li>
+            <li><strong>Solution</strong> Developed a thin hydrophobic silica aerogel blanket wall retrofit that boosts wall thermal resistance by 46% and cuts summer heat transfer by 32% without reducing indoor space.</li>
+            <li><strong>Impact</strong> Low-carbon, completely passive dual-season insulation.</li>
+            <li>I primarily worked on the thermal feasibility calculations and system boundry definition, connecting building physics to grid level GHG reductions.</li>
+          </ul>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Contact badge: not a page section, it floats in the corner -->
+    <aside aria-label="Contact">
+      <div class="contact-widget" id="contactWidget">
+
+        <!-- Spinning ring of text -->
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="ringPath" d="M 100,100 m -78,0 a 78,78 0 1,1 156,0 a 78,78 0 1,1 -156,0"/>
+          </defs>
+          <text><textPath href="#ringPath">  CONTACT ME  •  CONTACT ME  • </textPath></text>
+        </svg>
+
+        <!-- The circle itself is the open/close button -->
+        <button class="contact-toggle" type="button" aria-expanded="false" aria-controls="contactLinks" aria-label="Contact me"></button>
+
+        <!-- Replace the example addresses below with your own -->
+        <ul class="contact-links" id="contactLinks">
+          <li>
+            <a href="mailto:jacob.alexander.lang@gmail.com" aria-label="Email" title="Email">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/jacob-lang-645886439/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="currentColor">in</text></svg>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/Ttet-png" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>
+            </a>
+          </li>
+        </ul>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    // Highlights the pill for whichever section is currently on screen.
+    const links = Array.from(document.querySelectorAll(".top-bar a"));
+    const sections = links.map(function (a) {
+      return document.querySelector(a.getAttribute("href"));
+    });
+
+    function updateActive() {
+      // A section becomes "current" once its top passes 40% of the way down the screen.
+      const line = window.innerHeight * 0.4;
+      let current = 0;
+      sections.forEach(function (section, i) {
+        if (section.getBoundingClientRect().top <= line) current = i;
+      });
+
+      // At the very bottom of the page, always highlight the last section.
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (window.scrollY > 0 && atBottom) current = sections.length - 1;
+
+      links.forEach(function (a, i) {
+        a.classList.toggle("active", i === current);
+        if (i === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    updateActive();
+
+    // Contact circle in the corner: opens on hover and closes when you move away. Escape also closes it.
+    const widget = document.getElementById("contactWidget");
+    const toggle = widget.querySelector(".contact-toggle");
+
+    function setOpen(open) {
+      widget.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open);
+    }
+
+    // Devices with a mouse: open on hover (and when tabbed into with the keyboard).
+    // Touch screens have no hover, so there a tap opens and closes it instead.
+    if (window.matchMedia("(hover: hover)").matches) {
+      widget.addEventListener("mouseenter", function () { setOpen(true); });
+      widget.addEventListener("mouseleave", function () { setOpen(false); });
+      widget.addEventListener("focusin", function () { setOpen(true); });
+      widget.addEventListener("focusout", function (e) {
+        if (!widget.contains(e.relatedTarget)) setOpen(false);
+      });
+    } else {
+      toggle.addEventListener("click", function () {
+        setOpen(!widget.classList.contains("open"));
+      });
+      document.addEventListener("click", function (e) {
+        if (!widget.contains(e.target)) setOpen(false);
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setOpen(false);
+    });
+  </script>
+</body>
+</html>
