@@ -311,9 +311,55 @@
         margin: 0 auto 1.5rem;
       }
     }
+
+   .intro {
+     position: fixed;
+     inset: 0;
+     z-index: 100;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: #000;
+     color: #fff;
+     animation: 
+       intro-cover 0.8s cubic-bezier(0.76, 0, 0.24, 1) both,
+       intro-reveal 0.9s cubic-bezier(0.76, 0, 0.24, 1) 1.9s forwards,
+       intro-hide 0s linear 2.8s forwards;
+
+   } 
+
+   .intro-name {
+     font-size: clamp(2rem, 6vw, 3.25rem);
+     font-weight: 700;
+     letter-spacing: -0.01em;
+     opacity: 0;
+     animation: intro-name-in 0.5s ease 0.5s forwards;
+   }
+
+   @keyframes intro-cover { 
+     from { clip-path: polygon(0 120, 100% 100%, 100% 100%, 0 100%); }
+     to { clip-path: polygon(0 0, 100% -20%, 100% 100%, 0 100%); }
+   }
+
+   @keyframes intro-reveal {
+     from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 120%); }
+     to { clip-path: polygon(0 0, 100% 0, 100% -20%, 0 0); }
+   }
+
+   @keyframes intro-name-in { to { opacity: 1; } }
+   @keyframes intro-hide { to { visibility: hidden; } }
+
+   @media (prefers-reduced-motion: reduce) {
+     .intro{ display: none; }
+   }
+
   </style>
 </head>
 <body>
+
+<div class="intro" aria-hidden="true">
+  <span class="intro-name">Jacob Lang</span>
+</div>
 
   <!-- Each href must start with # and match a section id below. One pill per section. -->
   <nav class="top-bar" aria-label="Page sections">
